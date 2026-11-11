@@ -480,11 +480,8 @@ footer a:hover{color:var(--red2)}
   <p>Complete the inquiry form or call us directly. A Pizza World franchise representative will walk you through everything — no pressure, no obligation.</p>
   <a class="cta-phone" href="tel:4177301177">(417) 730-1177</a>
   <p style="color:rgba(255,255,255,.5);font-size:13px;margin-bottom:30px;">Or fill out the form below and we'll be in touch.</p>
-  <form class="contact-form" action="https://formsubmit.co/ryan@pizzaworldusa.net" method="POST">
-    <input type="hidden" name="_cc" value="eric@pizzaworldusa.net">
-    <input type="hidden" name="_subject" value="New Pizza World Franchise Inquiry">
-    <input type="hidden" name="_template" value="table">
-    <input type="hidden" name="_captcha" value="true">
+  <form class="contact-form" id="franchiseInquiry" action="https://mypizzaworld.net/api/franchise-inquiry.php" method="POST">
+    <input type="text" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;height:0;width:0;opacity:0;">
     <div class="form-row">
       <div class="form-group"><label>First Name *</label><input type="text" name="first" required placeholder="First Name"></div>
       <div class="form-group"><label>Last Name *</label><input type="text" name="last" required placeholder="Last Name"></div>
@@ -503,6 +500,7 @@ footer a:hover{color:var(--red2)}
     </div>
     <button type="submit" class="btn btn-red" style="font-size:16px;padding:18px 44px;border:none;cursor:pointer;margin-top:10px;">Submit Franchise Inquiry</button>
     <p class="form-note">We respect your privacy. Your information will only be used to respond to your inquiry.</p>
+    <p id="formError" style="display:none;color:#fff;margin-top:12px;"></p>
   </form>
   <div id="formSuccess" style="display:none;padding:30px;background:rgba(0,0,0,.3);border-radius:10px;max-width:500px;margin:20px auto;">
     <h3 style="font-family:'Oswald',sans-serif;font-size:24px;color:var(--gold);margin-bottom:10px;">Thank You!</h3>
@@ -868,6 +866,44 @@ if(floatingAssistant){
   floatingAssistant.addEventListener('click', function(){
     document.getElementById('franchise-assistant').scrollIntoView({behavior:'smooth',block:'start'});
     window.setTimeout(function(){ if(assistantInput) assistantInput.focus(); }, 550);
+  });
+}
+var inquiryForm = document.getElementById('franchiseInquiry');
+if (inquiryForm) {
+  inquiryForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var error = document.getElementById('formError');
+    var button = inquiryForm.querySelector('button[type="submit"]');
+    if (error) { error.style.display = 'none'; error.textContent = ''; }
+    if (button) button.disabled = true;
+    var data = {
+      first: inquiryForm.first.value,
+      last: inquiryForm.last.value,
+      email: inquiryForm.email.value,
+      phone: inquiryForm.phone.value,
+      location: inquiryForm.location.value,
+      capital: inquiryForm.capital.value,
+      message: inquiryForm.message.value,
+      company_website: inquiryForm.company_website.value
+    };
+    fetch(inquiryForm.action, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(data)
+    }).then(function (res) {
+      return res.json().then(function (body) { return { ok: res.ok && body && body.ok }; });
+    }).then(function (result) {
+      if (!result.ok) throw new Error('send');
+      inquiryForm.style.display = 'none';
+      var success = document.getElementById('formSuccess');
+      if (success) success.style.display = 'block';
+    }).catch(function () {
+      if (button) button.disabled = false;
+      if (error) {
+        error.textContent = 'That did not send. Call (417) 730-1177 and we will take it from here.';
+        error.style.display = 'block';
+      }
+    });
   });
 }
 var leadSubmit = document.getElementById('leadSubmit');
